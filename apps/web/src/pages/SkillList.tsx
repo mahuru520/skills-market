@@ -36,6 +36,21 @@ export function SkillList() {
 
   const catQ = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
 
+  // 分类计数:沿用其他筛选条件但不带 category,否则选中分类后其余分类全部归零
+  const countQ = useQuery({
+    queryKey: ["skills-category-counts", { keyword, runtimeType, billing, source }],
+    queryFn: () =>
+      fetchSkills({
+        page: 1,
+        pageSize: PAGE_SIZE,
+        sortBy: "score",
+        keyword: keyword || undefined,
+        runtimeType: runtimeType || undefined,
+        billing: billing || undefined,
+        source: source || undefined,
+      }),
+  });
+
   // 搜索框本地受控,提交(回车/失焦)时写入 URL;输入态不触发请求
   const [keywordInput, setKeywordInput] = useState(keyword);
   useEffect(() => setKeywordInput(keyword), [keyword]);
@@ -55,9 +70,9 @@ export function SkillList() {
   const freeCount = skills.filter((s) => s.billing === "free").length;
   const paidCount = total - freeCount;
   const catCount = catQ.data?.items.length ?? 0;
-  // 分类计数来自已返回的列表(分类接口本身不含 count)
+  // 分类计数来自不带分类条件的列表(分类接口本身不含 count)
   const catCounts: Record<string, number> = {};
-  skills.forEach((s) => {
+  (countQ.data?.skills ?? []).forEach((s) => {
     catCounts[s.category] = (catCounts[s.category] ?? 0) + 1;
   });
   const catName = (key: string) =>
