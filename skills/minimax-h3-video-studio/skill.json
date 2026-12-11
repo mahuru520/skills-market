@@ -2,8 +2,8 @@
   "id": "official/minimax-h3-video-studio",
   "name": "minimax-h3-video-studio",
   "display_name": "MiniMax H3 视频工作室",
-  "description": "通过 Osprey 官方 MiniMax H3 V2 接口生成视频，覆盖文生视频、首帧/尾帧/首尾帧图生视频、多模态参考生视频，输出带同步音频的 mp4；引导式对话，先补齐信息并确认提示词再提交。当用户要求文生视频、图生视频、让图片动起来、参考图/视频/音频生成视频、MiniMax H3、生成带音频的短视频时使用。",
-  "version": "2.0.0",
+  "description": "通过 Osprey 官方 MiniMax H3 V2 接口生成视频，覆盖文生视频、首帧/尾帧/首尾帧图生视频、多模态参考生视频，输出带同步音频的 mp4；可选 Standard/Turbo/Lite/Highspeed 四个 H3 模型；引导式对话，先补齐信息并确认提示词再提交。当用户要求文生视频、图生视频、让图片动起来、参考图/视频/音频生成视频、MiniMax H3、生成带音频的短视频时使用。",
+  "version": "2.1.0",
   "icon": "🎬",
   "category": "image_video",
   "source": "osprey",
@@ -30,6 +30,11 @@
     },
     {
       "path": "references/prompt-guide.md",
+      "type": "file",
+      "size": 0
+    },
+    {
+      "path": "references/presets.md",
       "type": "file",
       "size": 0
     },
@@ -88,6 +93,17 @@
   },
   "changelog": [
     {
+      "version": "2.1.0",
+      "date": "2026-12-11",
+      "changes": [
+        "新增 --model 参数，支持 MiniMax-H3 / Turbo / Lite / Highspeed 四个视频模型；引导对话增加模型选择（含相对价格与分辨率差异）",
+        "新增 480P 分辨率（仅 Lite / Highspeed），按模型校验分辨率组合",
+        "新增 references/presets.md 预设提示词库，用户没想法时提供编号选项",
+        "轮询遇到瞬时网络错误（如 SSL EOF）自动重试，避免丢失已提交的任务"
+      ],
+      "type": "MINOR"
+    },
+    {
       "version": "2.0.0",
       "date": "2026-12-11",
       "changes": [
@@ -125,6 +141,6 @@
       "用角色/场景参考图及参考视频、音频生成视频"
     ],
     "example": "python scripts/h3_video.py --prompt \"A bird spreading its wings and flying away\"",
-    "notes": "模式按参数自动判定；输出带音频 mp4；768P / 2K 均支持；异步任务通常 3–8 分钟；task.content.url 有时效，需及时下载"
+    "notes": "模式按参数自动判定；--model 可选 MiniMax-H3（默认）/Turbo/Lite/Highspeed；输出带音频 mp4；768P / 2K 均支持（480P 仅 Lite/Highspeed）；异步任务通常 1–8 分钟；task.content.url 有时效，需及时下载"
   }
 }

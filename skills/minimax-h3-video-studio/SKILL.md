@@ -44,7 +44,18 @@ metadata: { "openclaw": { "emoji": "🎬" } }
    | 首尾帧 | 每张图是首帧还是尾帧、希望的运动/镜头 | ratio=adaptive、5 秒 |
    | 参考生 | 每个素材的用途（角色/场景/风格/动作/声音）、画幅 | ratio=adaptive、5 秒 |
 
-   - 时长、分辨率：用户没提就用默认；只有用户说"高清/2K/更长"才调整，不主动询问。
+   - **模型选择**：每次都在同一轮提问里带上"用哪个 H3 模型"，并给出下表让用户选（推荐项按需求标注：没特别要求推荐 `MiniMax-H3`；用户说"便宜/批量/试试/草稿"推荐 `Turbo` 或 `Lite`；说"高清/2K"推荐 `MiniMax-H3` 或 `Turbo`）。用户首句已指明模型、或说"随便/默认"时直接用 `MiniMax-H3`，不再追问。
+
+     | 模型 | 分辨率 | 相对价格 | 一句话优势 |
+     |---|---|---|---|
+     | `MiniMax-H3`（默认） | 768P / 2K | 1.00x | 官方标准款，拿不准就选它 |
+     | `MiniMax-H3-Turbo` | 768P / 2K | 0.50x | 价格约一半且支持 2K，批量出片、反复改稿 |
+     | `MiniMax-H3-Highspeed` | 480P / 768P / 2K | 0.52x–0.80x | 档位最全，可用 480P 低成本试稿 |
+     | `MiniMax-H3-Lite` | 480P / 768P | 0.32x–0.52x | 最便宜，仅草稿预览，**无 2K** |
+
+     价格是相对标准款 768P 的倍数；各模型画质差异未做评测，不要向用户承诺"画质更好/更差"。详见 [references/modes.md](references/modes.md)。
+   - 选定模型后，分辨率只能在该模型支持的范围内取（Lite 不能 2K，标准款/Turbo 不能 480P）；用户要的组合不合法时直接换推荐项并说明原因。
+   - 时长、分辨率：用户没提就用默认（768P，Lite 也是 768P）；只有用户说"高清/2K/更长"才调整，不主动询问。
    - 参考视频/音频必须是公网 URL；用户给本地文件时说明限制并请其提供 URL。本地大图建议先传 `https://pic.ospreyai.cn/` 转公网 URL。
    - 用户首句已足够完整时，跳过本步直接进入第 4 步。
 
@@ -55,6 +66,7 @@ metadata: { "openclaw": { "emoji": "🎬" } }
    ```
    模式：首尾帧图生视频
    素材：first.png（首帧）、last.png（尾帧）
+   模型：MiniMax-H3
    规格：768P · adaptive · 8 秒 · 带同步音频
    提示词：<完整英文提示词>
    预计耗时：3–8 分钟
@@ -67,6 +79,7 @@ metadata: { "openclaw": { "emoji": "🎬" } }
 
    ```bash
    python scripts/h3_video.py --prompt "<英文提示词>" --ratio 9:16 --duration 8 --output ./out.mp4
+   python scripts/h3_video.py --model MiniMax-H3-Turbo --resolution 2K --prompt "..." --ratio 16:9
    python scripts/h3_video.py --image first.png --last-image last.png --prompt "..." --duration 8
    python scripts/h3_video.py --ref0 a.png --ref1 b.png --prompt "Use <Picture 1> ... <Picture 2> ..."
    ```
@@ -76,7 +89,7 @@ metadata: { "openclaw": { "emoji": "🎬" } }
 ## 约束速查
 
 - 时长 4–15 秒整数；比例 `21:9 16:9 4:3 1:1 3:4 9:16`，图生/参考生另支持 `adaptive`；文生**不能**用 `adaptive`。
-- 分辨率 `768P`（默认）/ `2K`；提示词 ≤ 7000 字符。
+- 模型 `--model`：`MiniMax-H3`（默认）/ `-Turbo` / `-Lite` / `-Highspeed`；分辨率 `768P`（默认）/ `2K` / `480P`，可选值随模型而定（Lite 无 2K，480P 仅 Lite/Highspeed）；提示词 ≤ 7000 字符。
 - 参考生：必须 `--ref0` + `--ref1`，素材总数 ≤ 12；首尾帧参数与参考参数不可混用。
 - `task.content.url` 为带时效的 OSS 直链，脚本自动下载；仅能查询最近 7 天任务。
 - 鉴权：`Authorization: Bearer sk-xxx`，由 `API_KEY` / `--api-key` 提供。

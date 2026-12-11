@@ -68,13 +68,26 @@ export API_KEY="sk-your-api-key"
 
 | 项目 | MiniMax H3 |
 | --- | --- |
-| 模型名称 | `MiniMax-H3` |
-| 输出分辨率 | `768P` / `2K`（默认 `768P`） |
+| 模型名称 | `MiniMax-H3`（默认）/ `MiniMax-H3-Turbo` / `MiniMax-H3-Lite` / `MiniMax-H3-Highspeed`，见下方“可选模型” |
+| 输出分辨率 | `768P`（默认）/ `2K` / `480P`，可选值随模型而定 |
 | 输出时长 | 4～15 秒，仅支持整数 |
 | 支持比例 | `21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`、`adaptive` |
 | 提示词长度 | 不超过 7000 个字符 |
 
-### 2. 不同模式的输入条件
+### 2. 可选模型
+
+四个模型三种生成方式都能用，技能会在对话中询问你要用哪个。相对价格以 `MiniMax-H3` 的 768P 为 1.00x，来自网关定价接口：
+
+| 模型 | 分辨率 | 相对价格 | 特点 |
+| --- | --- | --- | --- |
+| `MiniMax-H3`（默认） | 768P / 2K | 1.00x（2K 1.60x） | 官方标准款，拿不准就选它 |
+| `MiniMax-H3-Turbo` | 768P / 2K | 0.50x（2K 0.80x） | 价格约一半且支持 2K，适合批量出片、反复改稿 |
+| `MiniMax-H3-Highspeed` | 480P / 768P / 2K | 480P 0.52x；768P 与 2K 均 0.80x | 档位最全，可用 480P 低成本试稿 |
+| `MiniMax-H3-Lite` | 480P / 768P | 0.52x（480P 0.32x） | 最便宜，不支持 2K，适合草稿预览 |
+
+> 480P 仅 Lite / Highspeed 支持；2K 不支持 Lite；组合不合法时脚本会在提交前报错。各模型画质差异未做对比评测；价格与能力以网关控制台为准。
+
+### 3. 不同模式的输入条件
 
 #### 文生视频
 
@@ -343,7 +356,8 @@ python scripts/h3_video.py \
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
 | `--prompt` | 视频描述，必填 | 无 |
-| `--resolution` | `768P` 或 `2K` | `768P` |
+| `--model` | `MiniMax-H3` / `MiniMax-H3-Turbo` / `MiniMax-H3-Lite` / `MiniMax-H3-Highspeed` | `MiniMax-H3` |
+| `--resolution` | `768P` / `2K` / `480P`（480P 仅 Lite/Highspeed，2K 不支持 Lite） | `768P` |
 | `--ratio` | 视频比例 | 文生视频为 `16:9`，图生视频/参考生视频为 `adaptive` |
 | `--aspect-ratio` | `--ratio` 的兼容写法 | 同 `--ratio` |
 | `--duration` | 视频时长，4～15 秒整数 | `5` |
@@ -469,6 +483,7 @@ GET  https://open.ospreyai.cn/v2/query/video_generation/{task_id}  # 查询任�
 
 | 版本 | 日期 | 更新内容 |
 | --- | --- | --- |
+| v2.1.0 | 2026-12-11 | 新增 `--model`，支持 Turbo / Lite / Highspeed 三个 H3 视频模型，引导对话增加模型选择；新增 480P 分辨率与预设提示词库；轮询遇到瞬时网络错误自动重试 |
 | v2.0.0 | 2026-12-11 | 三个技能合并为 minimax-h3-video-studio，统一入口 `scripts/h3_video.py` 按参数自动选择生成方式；新增引导式对话与确认卡 |
 | v1.3.0 | 2026-09-28 | 2K 分辨率已支持（移除“仅支持 768P”限制说明） |
 | v1.2.0 | 2026-08-27 | 下载改回 `task.content.url`（OSS 预签名直链，无需 token）；注明 2K 当前网关暂不支持，仅 768P 可用；新增仅尾帧图生视频说明 |

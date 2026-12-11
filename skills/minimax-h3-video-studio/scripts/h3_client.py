@@ -12,6 +12,13 @@ import urllib.request
 
 DEFAULT_GW = "https://open.ospreyai.cn"
 MODEL = "MiniMax-H3"
+# 网关 /v2/video_generation 接受的视频模型及各自支持的分辨率（2026-12 实测 + 定价接口）
+MODEL_RESOLUTIONS = {
+    "MiniMax-H3": ("768P", "2K"),
+    "MiniMax-H3-Turbo": ("768P", "2K"),
+    "MiniMax-H3-Lite": ("480P", "768P"),
+    "MiniMax-H3-Highspeed": ("480P", "768P", "2K"),
+}
 POLL_INTERVAL = 10
 
 
@@ -36,9 +43,9 @@ def _response_json(url, api_key, method="GET", payload=None, timeout=60):
         raise RuntimeError(f"网关返回的不是 JSON: {text[:500]}") from exc
 
 
-def submit_generation(gw, api_key, content, resolution, duration, ratio):
+def submit_generation(gw, api_key, content, resolution, duration, ratio, model=MODEL):
     payload = {
-        "model": MODEL,
+        "model": model,
         "content": content,
         "resolution": resolution,
         "duration": duration,
@@ -71,8 +78,19 @@ def query_task(gw, api_key, task_id):
 
 def poll_task(gw, api_key, task_id, timeout):
     started = time.monotonic()
+    net_errors = 0
     while True:
-        task = query_task(gw, api_key, task_id)
+        try:
+            task = query_task(gw, api_key, task_id)
+            net_errors = 0
+        except RuntimeError as exc:
+            # 任务已在网关侧提交，瞬时网络抖动（如 SSL EOF）不应让用户丢掉已计费的任务；连续 5 次才放弃
+            net_errors += 1
+            if net_errors >= 5 or "HTTP 4" in str(exc):
+                raise RuntimeError(f"{exc}（task_id={task_id}，可稍后用该 id 查询）") from exc
+            print(f"  轮询网络异常，重试 {net_errors}/5: {exc}", flush=True)
+            time.sleep(POLL_INTERVAL)
+            continue
         status = task.get("status", "unknown")
         elapsed = int(time.monotonic() - started)
         print(f"  [{elapsed}s] status={status}", flush=True)
@@ -119,9 +137,10 @@ def require_api_key(cli_value):
     return api_key
 
 
-def validate_common(resolution, duration, ratio, allow_adaptive=False):
-    if resolution not in {"768P", "2K"}:
-        raise SystemExit("ERROR: resolution 必须是 768P 或 2K")
+def validate_common(resolution, duration, ratio, allow_adaptive=False, model=MODEL):
+    supported = MODEL_RESOLUTIONS[model]
+    if resolution not in supported:
+        raise SystemExit(f"ERROR: {model} 的 resolution 必须是 {' / '.join(supported)}")
     if not 4 <= duration <= 15:
         raise SystemExit("ERROR: duration 必须是 4-15 秒的整数")
     allowed = {"21:9", "16:9", "4:3", "1:1", "3:4", "9:16"}

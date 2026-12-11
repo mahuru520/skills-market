@@ -8,7 +8,8 @@ Mode is inferred from the arguments:
 import argparse
 import os
 import sys
-from h3_client import DEFAULT_GW, download_video, media_url, poll_task, require_api_key, submit_generation, validate_common
+from h3_client import (DEFAULT_GW, MODEL, MODEL_RESOLUTIONS, download_video, media_url, poll_task,
+                       require_api_key, submit_generation, validate_common)
 
 # Windows 控制台默认 GBK，含 emoji/特殊字符的中文输出会 UnicodeEncodeError；强制 UTF-8
 if hasattr(sys.stdout, "reconfigure"):
@@ -44,7 +45,10 @@ def parse_args():
     p.add_argument("--ref-image", action="append", default=[], help="额外参考图片，可重复")
     p.add_argument("--ref-video-url", action="append", default=[], help="参考视频公网 URL，可重复")
     p.add_argument("--ref-audio-url", action="append", default=[], help="参考音频公网 URL，可重复")
-    p.add_argument("--resolution", default="768P", choices=["768P", "2K"], help="分辨率")
+    p.add_argument("--model", default=MODEL, choices=list(MODEL_RESOLUTIONS),
+                   help="H3 模型：MiniMax-H3（默认，最高质量）/ -Turbo / -Lite / -Highspeed")
+    p.add_argument("--resolution", default="768P", choices=["480P", "768P", "2K"],
+                   help="分辨率（480P 仅 Lite/Highspeed；2K 不支持 Lite）")
     p.add_argument("--ratio", "--aspect-ratio", dest="ratio", default=None,
                    help="画面比例；文生默认 16:9，图生/参考生默认 adaptive")
     p.add_argument("--duration", type=int, default=5, help="视频时长（4-15 秒）")
@@ -100,15 +104,15 @@ def main():
     mode = detect_mode(args)
     label, default_ratio, default_name = MODES[mode]
     ratio = LEGACY_RATIOS.get(args.ratio, args.ratio) or default_ratio
-    validate_common(args.resolution, args.duration, ratio, allow_adaptive=mode != "t2v")
+    validate_common(args.resolution, args.duration, ratio, allow_adaptive=mode != "t2v", model=args.model)
     if mode == "r2v" and 2 + len(args.ref_image) + len(args.ref_video_url) + len(args.ref_audio_url) > 12:
         sys.exit("ERROR: 参考素材总数不能超过 12 个")
     api_key = require_api_key(args.api_key)
     content = build_content(mode, args)
     output = args.output or os.path.join(os.getcwd(), default_name)
-    print(f"模式: {label} | {args.resolution} | {ratio} | {args.duration}s", flush=True)
+    print(f"模式: {label} | {args.model} | {args.resolution} | {ratio} | {args.duration}s", flush=True)
     print("提交任务...", flush=True)
-    task_id, _ = submit_generation(args.gw, api_key, content, args.resolution, args.duration, ratio)
+    task_id, _ = submit_generation(args.gw, api_key, content, args.resolution, args.duration, ratio, args.model)
     print(f"  Task ID: {task_id}")
     print("等待生成...", flush=True)
     video_url, _ = poll_task(args.gw, api_key, task_id, args.timeout)

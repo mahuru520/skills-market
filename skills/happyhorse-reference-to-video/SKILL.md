@@ -33,9 +33,6 @@ triggers:
 
 | Skill | 模型 | 输入 | 输出 | 适用场景 |
 |-------|------|------|------|---------|
-| [ComfyUI 视频生成](../comfyui-video-generation) | Wan 2.2 I2V | 1 张起始图 | ~5s 视频 | 图生视频（开源） |
-| [ComfyUI 关键帧视频](../comfyui-keyframes-video-generation) | Wan 2.2 FLF2V | 6 张关键帧 | ~5s 视频 | 多关键帧过渡 |
-| [ComfyUI Fun Inpaint](../comfyui-fun-inpaint-video-generation) | Wan 2.2 Fun Inpaint | 首帧 + 尾帧 | ~5s 视频 | 首尾帧过渡 |
 | [HappyHorse 文生视频](../happyhorse-text-to-video) | HappyHorse 1.0 T2V | 文字提示词 | 1-10s 视频 | 纯文字驱动 |
 | [HappyHorse 图生视频](../happyhorse-image-to-video) | HappyHorse 1.0 I2V | 1 张首帧 + 文字 | 3-15s 视频 | 图片动态化 |
 | **本 Skill** | HappyHorse 1.0 R2V | 1-6 张参考图 + 文字 | 3-15s 视频 | 多图融合、风格迁移 |

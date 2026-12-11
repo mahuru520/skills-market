@@ -47,7 +47,6 @@ comfyui-image-generation/
 ## When to Use
 
 - **comfyui-image-generation**：文生图、任务状态查询、图片下载
-- **comfyui-video-generation**：图生视频或视频工作流
 
 ## Verification
 

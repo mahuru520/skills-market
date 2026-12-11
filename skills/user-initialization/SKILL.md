@@ -97,7 +97,6 @@ OUT="$OPENCLAW_OUTPUT_DIR"
 | 技能 | 说明 |
 |------|------|
 | `comfyui-image-generation` | 图片下载到输出目录 |
-| `comfyui-video-generation` | 视频下载到输出目录 |
 | `invoice-ocr` | 识别结果写入输出目录（`OUT` 环境变量优先） |
 | `pptx-generator` | 演示文稿写入输出目录 |
 
@@ -190,7 +189,6 @@ Before trying different approaches:
 | skill | 主要功能 |
 |---|---|
 | `comfyui-image-generation` | ComfyUI 文生图（提交工作流、查队列、下图片） |
-| `comfyui-video-generation` | ComfyUI 图生视频（上传图片、生成并下载 mp4） |
 | `md-to-pdf` | Markdown 转 PDF（含离线安装包兜底） |
 | `minimax-docx` | DOCX 文档创建、编辑与排版 |
 | `minimax-pdf` | 高质量 PDF 生成、填充与重排 |
