@@ -1,9 +1,9 @@
 {
-  "id": "official/minimax-h3-text-to-video",
-  "name": "minimax-h3-text-to-video",
-  "display_name": "MiniMax H3 文生视频",
-  "description": "通过 Osprey 官方 MiniMax H3 V2 接口使用文本生成视频并下载 mp4（输出带同步音频）。当用户要求文生视频、文字生成视频、MiniMax H3、生成带音频的短视频时使用。",
-  "version": "1.1.0",
+  "id": "official/minimax-h3-video-studio",
+  "name": "minimax-h3-video-studio",
+  "display_name": "MiniMax H3 视频工作室",
+  "description": "通过 Osprey 官方 MiniMax H3 V2 接口生成视频，覆盖文生视频、首帧/尾帧/首尾帧图生视频、多模态参考生视频，输出带同步音频的 mp4；引导式对话，先补齐信息并确认提示词再提交。当用户要求文生视频、图生视频、让图片动起来、参考图/视频/音频生成视频、MiniMax H3、生成带音频的短视频时使用。",
+  "version": "2.0.0",
   "icon": "🎬",
   "category": "image_video",
   "source": "osprey",
@@ -24,7 +24,17 @@
       "size": 0
     },
     {
-      "path": "scripts/text_to_video.py",
+      "path": "references/modes.md",
+      "type": "file",
+      "size": 0
+    },
+    {
+      "path": "references/prompt-guide.md",
+      "type": "file",
+      "size": 0
+    },
+    {
+      "path": "scripts/h3_video.py",
       "type": "file",
       "size": 0
     },
@@ -78,6 +88,16 @@
   },
   "changelog": [
     {
+      "version": "2.0.0",
+      "date": "2026-12-11",
+      "changes": [
+        "合并 minimax-h3-text-to-video / first-last-frame-video / reference-to-video 为单一技能，入口 scripts/h3_video.py 按参数自动选模式",
+        "新增引导式对话协议：判定模式、补齐缺失信息、起草英文分镜提示词、确认卡后再提交",
+        "旧三技能移除"
+      ],
+      "type": "MAJOR"
+    },
+    {
       "version": "1.1.0",
       "date": "2026-09-28",
       "changes": [
@@ -96,15 +116,15 @@
     }
   ],
   "created_at": "2026-08-26T00:00:00Z",
-  "updated_at": "2026-09-28T00:00:00Z",
+  "updated_at": "2026-12-11T00:00:00Z",
   "quickstart": {
-    "overview": "用文字提示词生成 MiniMax H3 视频",
+    "overview": "一个技能覆盖 MiniMax H3 三种视频生成模式，引导式对话",
     "scenarios": [
-      "用文字提示词生成带同步音频的 MiniMax H3 视频",
-      "自定义分辨率/比例/时长的视频生产",
-      "长篇分镜脚本驱动的电影感片段生成"
+      "用文字提示词生成带同步音频的视频",
+      "首帧/尾帧/首尾帧图生视频，让静态图动起来",
+      "用角色/场景参考图及参考视频、音频生成视频"
     ],
-    "example": "python scripts/text_to_video.py --prompt \"A bird spreading its wings and flying away\"",
-    "notes": "输出带音频 mp4；提示词英文效果最佳，支持长篇分镜脚本；异步任务通常 3–8 分钟；分辨率 768P / 2K 均支持；task.content.url 有时效，需及时下载"
+    "example": "python scripts/h3_video.py --prompt \"A bird spreading its wings and flying away\"",
+    "notes": "模式按参数自动判定；输出带音频 mp4；768P / 2K 均支持；异步任务通常 3–8 分钟；task.content.url 有时效，需及时下载"
   }
 }

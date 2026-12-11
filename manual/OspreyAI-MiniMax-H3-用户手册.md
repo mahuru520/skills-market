@@ -16,15 +16,15 @@
 | 首帧/尾帧/首尾帧图生视频 | Prompt + 首帧图片和/或尾帧图片 | 让静态图片动起来，控制视频开始或结束画面 |
 | 多模态参考生视频 | Prompt + 参考图片、视频或音频 | 参考角色、场景、动作、风格、声音或节奏生成新视频 |
 
-### 2. 三个可用技能
+### 2. 技能与引导式对话
+
+三种生成方式统一由一个技能完成：
 
 ```text
-minimax-h3-text-to-video
-minimax-h3-first-last-frame-video
-minimax-h3-reference-to-video
+minimax-h3-video-studio
 ```
 
-根据任务类型选择对应技能即可。一般情况下，直接描述需求，OpenClaw 会选择合适的技能。
+直接描述需求即可。技能会根据你给的文字和素材判断生成方式，只询问缺失的信息（如画幅、各素材用途），并生成英文分镜提示词和确认卡，**你确认后才会提交任务**。
 
 ---
 
@@ -51,15 +51,13 @@ export API_KEY="sk-your-api-key"
 首次使用时，可以输入：
 
 ```text
-学习并启用 Osprey MiniMax H3 视频生成能力。根据任务类型使用文生视频、首帧/尾帧/首尾帧图生视频或多模态参考生视频技能。
+学习并启用 Osprey MiniMax H3 视频生成能力（minimax-h3-video-studio）。
 ```
 
 如果需要指定技能，也可以输入：
 
 ```text
-加载 minimax-h3-text-to-video，用于 MiniMax H3 文生视频。
-加载 minimax-h3-first-last-frame-video，用于 MiniMax H3 首帧、尾帧或首尾帧图生视频。
-加载 minimax-h3-reference-to-video，用于 MiniMax H3 多模态参考生视频。
+加载 minimax-h3-video-studio，用于 MiniMax H3 文生视频、图生视频和参考生视频。
 ```
 
 ---
@@ -133,7 +131,7 @@ https://pic.ospreyai.cn/i/2026/08/26/example.png
 
 MiniMax H3 视频生成是异步过程，包含以下步骤：
 
-1. 根据输入内容选择对应技能。
+1. 根据输入内容自动判定生成方式（文生 / 首尾帧 / 参考生），并与你确认参数和提示词。
 2. 提交视频生成任务。
 3. 系统取得任务 ID，并自动查询任务状态。
 4. 任务完成后从 `task.content.url` 获取成片地址，下载并保存 MP4 视频。成片地址为公网直链（OSS 预签名，下载无需 Bearer token），有时效，任务完成后应及时下载。
@@ -157,7 +155,7 @@ MiniMax H3 视频生成是异步过程，包含以下步骤：
 ### 2. 命令行示例
 
 ```bash
-python scripts/text_to_video.py \
+python scripts/h3_video.py \
   --prompt "A cinematic sunrise at the seaside, golden sunlight through mist, a white seagull takes off from a rock, slow camera push-in, ocean waves and wind ambience" \
   --resolution 768P \
   --ratio 16:9 \
@@ -216,7 +214,7 @@ A girl in a red cloak walks slowly along a snow-covered forest path. Faint warm 
 命令行示例：
 
 ```bash
-python scripts/image_to_video.py \
+python scripts/h3_video.py \
   --image first.png \
   --prompt "Use the input image as the first frame. Slowly push in toward the product, add soft highlights on the surface, keep the background stable, and include subtle ambient sound." \
   --resolution 768P \
@@ -235,7 +233,7 @@ python scripts/image_to_video.py \
 命令行示例：
 
 ```bash
-python scripts/image_to_video.py \
+python scripts/h3_video.py \
   --image first.png \
   --last-image last.png \
   --prompt "Create an 8-second smooth cinematic transition from the first frame to the last frame. Move the camera naturally from the indoor desk toward the window while preserving the subject and lighting continuity." \
@@ -255,7 +253,7 @@ python scripts/image_to_video.py \
 命令行示例：
 
 ```bash
-python scripts/image_to_video.py \
+python scripts/h3_video.py \
   --last-image ending.png \
   --prompt "The scene slowly resolves into this final frame, camera settling gently into the ending composition" \
   --resolution 768P \
@@ -268,7 +266,7 @@ python scripts/image_to_video.py \
 如果图片已经上传到 `pic.ospreyai.cn`，可以直接使用 URL：
 
 ```bash
-python scripts/image_to_video.py \
+python scripts/h3_video.py \
   --image "https://pic.ospreyai.cn/i/2026/08/26/first.png" \
   --last-image "https://pic.ospreyai.cn/i/2026/08/26/last.png" \
   --prompt "Smoothly transition from the first image to the last image with a slow cinematic camera move." \
@@ -294,7 +292,7 @@ python scripts/image_to_video.py \
 ### 2. 使用参考图片
 
 ```bash
-python scripts/reference_to_video.py \
+python scripts/h3_video.py \
   --ref0 character.png \
   --ref1 scene.png \
   --prompt "Use reference image 1 for the character appearance and reference image 2 for the environment. Create a cinematic scene in which the character walks through the environment and looks toward the camera." \
@@ -315,7 +313,7 @@ Keep the character identity consistent and create a natural camera movement.
 ### 3. 使用参考图片、视频和音频
 
 ```bash
-python scripts/reference_to_video.py \
+python scripts/h3_video.py \
   --ref0 character.png \
   --ref1 scene.png \
   --ref-video-url "https://example.com/motion-reference.mp4" \
@@ -330,7 +328,7 @@ python scripts/reference_to_video.py \
 ### 4. 使用图片公网 URL
 
 ```bash
-python scripts/reference_to_video.py \
+python scripts/h3_video.py \
   --ref0 "https://pic.ospreyai.cn/i/2026/08/26/character.png" \
   --ref1 "https://pic.ospreyai.cn/i/2026/08/26/scene.png" \
   --prompt "Use reference image 1 for the character and reference image 2 for the setting. Generate a cinematic scene with consistent identity and natural motion." \
@@ -349,14 +347,14 @@ python scripts/reference_to_video.py \
 | `--ratio` | 视频比例 | 文生视频为 `16:9`，图生视频/参考生视频为 `adaptive` |
 | `--aspect-ratio` | `--ratio` 的兼容写法 | 同 `--ratio` |
 | `--duration` | 视频时长，4～15 秒整数 | `5` |
-| `--output` | MP4 保存路径 | 当前目录，文件名按技能为 `minimax_h3_t2v.mp4` / `minimax_h3_i2v.mp4` / `minimax_h3_r2v.mp4` |
+| `--output` | MP4 保存路径 | 当前目录，文件名按生成方式为 `minimax_h3_t2v.mp4` / `minimax_h3_i2v.mp4` / `minimax_h3_r2v.mp4` |
 | `--timeout` | 任务轮询超时时间 | `600` 秒 |
 | `--gw` | Osprey 网关地址 | `https://open.ospreyai.cn` |
 | `--api-key` | Osprey 网关 API key | 使用 `API_KEY` |
 
-图片技能额外参数：
+素材参数（脚本按所传参数自动选择生成方式，两类参数不可混用）：
 
-| 技能 | 参数 |
+| 生成方式 | 参数 |
 | --- | --- |
 | 首帧/尾帧/首尾帧图生视频 | `--image`、`--last-image` |
 | 多模态参考生视频 | `--ref0`、`--ref1`、`--ref-image`、`--ref-video-url`、`--ref-audio-url` |
@@ -471,6 +469,7 @@ GET  https://open.ospreyai.cn/v2/query/video_generation/{task_id}  # 查询任�
 
 | 版本 | 日期 | 更新内容 |
 | --- | --- | --- |
+| v2.0.0 | 2026-12-11 | 三个技能合并为 minimax-h3-video-studio，统一入口 `scripts/h3_video.py` 按参数自动选择生成方式；新增引导式对话与确认卡 |
 | v1.3.0 | 2026-09-28 | 2K 分辨率已支持（移除“仅支持 768P”限制说明） |
 | v1.2.0 | 2026-08-27 | 下载改回 `task.content.url`（OSS 预签名直链，无需 token）；注明 2K 当前网关暂不支持，仅 768P 可用；新增仅尾帧图生视频说明 |
 | v1.1.0 | 2026-08-26 | 明确网关不支持 callback_url/aigc_watermark 等官方扩展能力 |
