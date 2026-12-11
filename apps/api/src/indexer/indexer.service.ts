@@ -180,6 +180,13 @@ export class IndexerService implements OnModuleInit, OnModuleDestroy {
         skipped++;
       }
     }
+    // 目录即事实来源:删掉 DB 中目录已不存在的技能(版本记录级联删除)
+    const stale = await this.prisma.skill.deleteMany({
+      where: { slug: { notIn: entries } },
+    });
+    if (stale.count > 0) {
+      this.logger.log(`pruned ${stale.count} stale skills removed from ${dir}`);
+    }
     this.logger.log(`import done: ${imported} imported, ${skipped} skipped`);
     return { imported, skipped };
   }
